@@ -1,15 +1,28 @@
-# Real-Time Emergency Ambulance Dispatch and Tracking System
+# Ambulance dispatch simulator
 
-Java 17 Maven application for prioritised emergency dispatch, ambulance state tracking, queue management, ETA calculation, and emergency history.
+Java simulation of ambulance assignment, priority queues and arrival estimates with Maven tests and a Jenkins pipeline.
 
-## Verify locally
+[DispatchService](src/main/java/com/yourname/ambulance/service/DispatchService.java) ranks available ambulances by the type requested for the emergency, then by distance. Critical cases prefer ICU units, high-priority cases prefer advanced life support and other cases prefer basic units.
 
-```text
+If all units are busy, the request waits in a priority queue. The demo places a critical request at kilometre 3 and an ICU unit at kilometre 2. The estimate assumes a constant speed of 40 km/h along a single axis.
+
+## Run from the repository root
+
+Use JDK 17 and Maven 3.9.
+
+```sh
 mvn clean test
-mvn clean package
+java -cp target/classes com.yourname.ambulance.Main
 ```
 
-The Jenkins pipeline expects globally configured tools named `Maven3` and `JDK17`. On a Windows Jenkins agent, the committed `Jenkinsfile` uses `bat` steps.
+## Example output
 
-## Build Status
-Verified locally with `mvn test` (all 6 tests passing) and integrated with Jenkins CI/CD.
+```text
+Emergency E1 assigned to A1, ETA: 1.5 minutes
+```
+
+The [test suite](src/test/java) contains 12 tests. Maven writes the results to `target/surefire-reports/`.
+
+## Jenkins
+
+Use the [Jenkinsfile](Jenkinsfile) on a Windows agent with JDK 17 and a Maven installation named `M3`. The pipeline compiles the code, runs tests, publishes JUnit results and packages the JAR without repeating the tests.
